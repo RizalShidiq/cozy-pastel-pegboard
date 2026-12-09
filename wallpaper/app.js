@@ -103,17 +103,20 @@
   }
 
   // ==========================================================
-  // Lively Wallpaper (WebView2) Duplicate Keystroke Guard
-  // Filters synthetic double keystrokes (<65ms apart) from Lively's
-  // keyboard hook while keeping normal double letters, paste, and
-  // held key-repeat (e.repeat === true) intact.
+  // Lively Wallpaper (WebView2) Duplicate Keystroke & Paste Guard
+  // Filters synthetic double keystrokes (<65ms) AND double paste
+  // (<150ms) from Lively's keyboard hook while keeping normal
+  // double letters, intentional repeated pastes, and held
+  // key-repeat (e.repeat === true) intact.
   // ==========================================================
   const LIVELY_DEDUP_MS = 65;
+  const LIVELY_PASTE_DEDUP_MS = 150;
   const DEDUP_INPUT_TYPES = new Set([
     "insertText",
     "deleteContentBackward",
     "deleteContentForward",
     "insertLineBreak",
+    "insertFromPaste",
   ]);
 
   function attachLivelyInputGuard(el) {
@@ -122,10 +125,28 @@
 
     let isKeyRepeating = false;
     let lastAccepted = null;
+    let lastPasteKeyTime = 0;
+    let lastPasteEvent = null;
     let pendingRollback = null;
 
     el.addEventListener("keydown", (e) => {
       isKeyRepeating = Boolean(e.repeat);
+
+      // Guard duplicate Ctrl+V / Shift+Insert keydowns from Lively hook
+      const isPasteShortcut =
+        ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "v") ||
+        (e.shiftKey && !e.ctrlKey && !e.altKey && e.key === "Insert");
+
+      if (isPasteShortcut && !e.repeat) {
+        const now = performance.now();
+        if (lastPasteKeyTime && now - lastPasteKeyTime < LIVELY_PASTE_DEDUP_MS) {
+          lastPasteKeyTime = 0;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+        lastPasteKeyTime = now;
+      }
     });
 
     el.addEventListener("keyup", () => {
@@ -135,7 +156,26 @@
     el.addEventListener("blur", () => {
       isKeyRepeating = false;
       lastAccepted = null;
+      lastPasteKeyTime = 0;
+      lastPasteEvent = null;
       pendingRollback = null;
+    });
+
+    // Guard duplicate paste events fired back-to-back by Lively WebView2
+    el.addEventListener("paste", (e) => {
+      const now = performance.now();
+      const clipText = e.clipboardData ? e.clipboardData.getData("text/plain") : "";
+      if (
+        lastPasteEvent &&
+        lastPasteEvent.text === clipText &&
+        now - lastPasteEvent.time < LIVELY_PASTE_DEDUP_MS
+      ) {
+        lastPasteEvent = null;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      lastPasteEvent = { text: clipText, time: now };
     });
 
     el.addEventListener("beforeinput", (e) => {
@@ -149,20 +189,33 @@
         return;
       }
 
-      // Only dedupe single-character insertions (never multi-char paste/autofill)
+      const isPaste = e.inputType === "insertFromPaste";
+
+      // For insertText, only dedupe single-character keystrokes
       if (e.inputType === "insertText" && (typeof e.data !== "string" || e.data.length !== 1)) {
         lastAccepted = null;
         return;
       }
 
       const now = performance.now();
-      const dataKey = e.inputType === "insertText" ? e.data : "";
+      const windowMs = isPaste ? LIVELY_PASTE_DEDUP_MS : LIVELY_DEDUP_MS;
+      let dataKey = "";
+      if (e.inputType === "insertText") {
+        dataKey = e.data;
+      } else if (isPaste) {
+        dataKey =
+          typeof e.data === "string"
+            ? e.data
+            : e.dataTransfer
+              ? e.dataTransfer.getData("text/plain")
+              : "";
+      }
 
       if (
         lastAccepted &&
         lastAccepted.type === e.inputType &&
         lastAccepted.data === dataKey &&
-        now - lastAccepted.time < LIVELY_DEDUP_MS
+        now - lastAccepted.time < windowMs
       ) {
         // Consume this duplicate of the pair so a real next press is never chained
         lastAccepted = null;
@@ -210,7 +263,9 @@
 
   let diskConnected = false;
   let diskHydrated = false;
-  let userMutatedBeforeHydrate = false;
+  let pendingNewTodosBeforeHydrate = [];
+  let pendingNewNotesBeforeHydrate = [];
+  let isStarterSeedState = false;
   let diskSaveTimer = null;
   let diskRetryTimer = null;
   let diskRetryAttempts = 0;
@@ -222,26 +277,28 @@
     saveStatusTextEl.textContent = text;
   }
 
-  function buildPayloadString() {
+  function buildPayloadString(asStarterSeed = false) {
     return JSON.stringify({
       todos,
       notes,
       stats,
+      isStarterSeed: asStarterSeed,
     });
   }
 
-  async function pushStateToDisk() {
-    if (!diskHydrated && !userMutatedBeforeHydrate) return;
+  async function pushStateToDisk(asStarterSeed = false) {
+    if (!diskHydrated) return;
     try {
       const res = await fetch(DISK_API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: buildPayloadString(),
+        body: buildPayloadString(asStarterSeed),
         keepalive: true,
         cache: "no-store",
       });
       if (res.ok) {
         diskConnected = true;
+        if (!asStarterSeed) isStarterSeedState = false;
         setSaveStatus("synced", "Tersimpan di laptop");
       }
     } catch {
@@ -252,14 +309,14 @@
   }
 
   function scheduleDiskSave(immediate = false) {
-    userMutatedBeforeHydrate = true;
+    isStarterSeedState = false;
     if (diskSaveTimer) {
       clearTimeout(diskSaveTimer);
       diskSaveTimer = null;
     }
     if (immediate) {
       if (diskHydrated) {
-        pushStateToDisk();
+        pushStateToDisk(false);
       } else {
         hydrateFromDisk();
       }
@@ -268,7 +325,7 @@
     diskSaveTimer = setTimeout(() => {
       diskSaveTimer = null;
       if (diskHydrated) {
-        pushStateToDisk();
+        pushStateToDisk(false);
       } else {
         hydrateFromDisk();
       }
@@ -276,14 +333,14 @@
   }
 
   function flushStateWithBeacon() {
-    if (!diskConnected && !diskHydrated) return;
+    if (!diskHydrated || isStarterSeedState) return;
     if (diskSaveTimer) {
       clearTimeout(diskSaveTimer);
       diskSaveTimer = null;
     }
     try {
       if (navigator.sendBeacon) {
-        const blob = new Blob([buildPayloadString()], {
+        const blob = new Blob([buildPayloadString(false)], {
           type: "text/plain;charset=UTF-8",
         });
         navigator.sendBeacon(DISK_API_URL, blob);
@@ -314,12 +371,27 @@
       diskConnected = true;
       diskRetryAttempts = 0;
 
-      if (data && data.initialized && !userMutatedBeforeHydrate) {
-        if (Array.isArray(data.todos)) todos = data.todos;
-        if (Array.isArray(data.notes)) notes = data.notes;
-        if (data.stats && typeof data.stats === "object" && typeof data.stats.completedDates === "object") {
-          stats = data.stats;
-        }
+      const hasSavedDiskState = Boolean(data && data.initialized);
+
+      if (hasSavedDiskState) {
+        const diskTodos = Array.isArray(data.todos) ? data.todos : [];
+        const diskNotes = Array.isArray(data.notes) ? data.notes : [];
+        const diskStats =
+          data.stats && typeof data.stats === "object" && typeof data.stats.completedDates === "object"
+            ? data.stats
+            : { completedDates: {} };
+
+        // Preserve any items added by the user during the brief window before disk hydration finished
+        const existingTodoIds = new Set(diskTodos.map((t) => t.id));
+        const mergedNewTodos = pendingNewTodosBeforeHydrate.filter((t) => !existingTodoIds.has(t.id));
+        todos = [...mergedNewTodos, ...diskTodos];
+
+        const existingNoteIds = new Set(diskNotes.map((n) => n.id));
+        const mergedNewNotes = pendingNewNotesBeforeHydrate.filter((n) => !existingNoteIds.has(n.id));
+        notes = [...diskNotes, ...mergedNewNotes];
+
+        stats = diskStats;
+        isStarterSeedState = false;
         topZIndex = notes.reduce((max, n) => Math.max(max, Number(n.z) || 1), 10);
 
         safeWrite(STORAGE_KEYS.todos, todos);
@@ -331,10 +403,16 @@
         renderNotes();
       }
 
+      const hadPendingAdds =
+        pendingNewTodosBeforeHydrate.length > 0 || pendingNewNotesBeforeHydrate.length > 0;
+      pendingNewTodosBeforeHydrate = [];
+      pendingNewNotesBeforeHydrate = [];
       diskHydrated = true;
 
-      if (!data || !data.initialized || userMutatedBeforeHydrate) {
-        await pushStateToDisk();
+      if (!hasSavedDiskState) {
+        await pushStateToDisk(isStarterSeedState);
+      } else if (hadPendingAdds) {
+        await pushStateToDisk(false);
       } else {
         setSaveStatus("synced", "Tersimpan di laptop");
       }
@@ -348,6 +426,7 @@
 
   let todos = safeRead(STORAGE_KEYS.todos, null);
   if (!Array.isArray(todos)) {
+    isStarterSeedState = true;
     todos = [
       { id: uid("t"), text: "Atur folder Desktop & pasang Lively Wallpaper", done: false, completedDate: null },
       { id: uid("t"), text: "Tulis 3 prioritas utama hari ini", done: false, completedDate: null },
@@ -363,6 +442,7 @@
 
   let notes = safeRead(STORAGE_KEYS.notes, null);
   if (!Array.isArray(notes)) {
+    isStarterSeedState = true;
     notes = [
       {
         id: uid("n"),
@@ -399,6 +479,8 @@
     return "Larut malam, jaga istirahat";
   }
 
+  let lastClockDay = todayKey();
+
   function updateClock() {
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, "0");
@@ -410,28 +492,35 @@
     clockDayEl.textContent = DAYS_ID[now.getDay()];
     clockDateEl.textContent = `${now.getDate()} ${MONTHS_ID[now.getMonth()]} ${now.getFullYear()}`;
     greetingEl.textContent = getGreeting(now.getHours());
+
+    // Refresh progress & streak smoothly when midnight passes (without deleting any todos/notes)
+    const currentDay = todayKey(now);
+    if (currentDay !== lastClockDay) {
+      lastClockDay = currentDay;
+      renderProgress();
+    }
   }
 
   // ==========================================================
   // Progress & Streak
   // ==========================================================
-  function syncTodayStat() {
+  function getDoneTodayCount() {
     const today = todayKey();
-    const doneToday = todos.filter((t) => t.done && t.completedDate === today).length;
-    if (doneToday > 0) {
-      stats.completedDates[today] = doneToday;
-    } else {
-      delete stats.completedDates[today];
+    const fromCurrentTodos = todos.filter((t) => t.done && t.completedDate === today).length;
+    const storedToday = Number(stats.completedDates[today]) || 0;
+    const best = Math.max(fromCurrentTodos, storedToday);
+    if (best > 0) {
+      stats.completedDates[today] = best;
     }
     safeWrite(STORAGE_KEYS.stats, stats);
-    return doneToday;
+    return best;
   }
 
   function calculateStreak() {
     const today = todayKey();
-    let cursor = stats.completedDates[today] > 0 ? today : prevDateKey(today);
+    let cursor = (Number(stats.completedDates[today]) || 0) > 0 ? today : prevDateKey(today);
     let streak = 0;
-    while (stats.completedDates[cursor] > 0) {
+    while ((Number(stats.completedDates[cursor]) || 0) > 0) {
       streak += 1;
       cursor = prevDateKey(cursor);
     }
@@ -442,7 +531,7 @@
     const total = todos.length;
     const done = todos.filter((t) => t.done).length;
     const percent = total === 0 ? 0 : Math.round((done / total) * 100);
-    const doneToday = syncTodayStat();
+    const doneToday = getDoneTodayCount();
     const streak = calculateStreak();
 
     progressPercentEl.textContent = `${percent}%`;
@@ -534,8 +623,22 @@
       `;
 
       const toggle = () => {
+        const today = todayKey();
+        const wasDone = item.done;
+        const prevDate = item.completedDate;
         item.done = !item.done;
-        item.completedDate = item.done ? todayKey() : null;
+        item.completedDate = item.done ? today : null;
+
+        if (!wasDone && item.done) {
+          stats.completedDates[today] = (Number(stats.completedDates[today]) || 0) + 1;
+        } else if (wasDone && !item.done && prevDate === today) {
+          const nextCount = Math.max(0, (Number(stats.completedDates[today]) || 0) - 1);
+          if (nextCount > 0) {
+            stats.completedDates[today] = nextCount;
+          } else {
+            delete stats.completedDates[today];
+          }
+        }
         saveTodos();
       };
 
@@ -557,12 +660,16 @@
     e.preventDefault();
     const text = todoInput.value.trim();
     if (!text) return;
-    todos.unshift({
+    const newTodo = {
       id: uid("t"),
       text,
       done: false,
       completedDate: null,
-    });
+    };
+    todos.unshift(newTodo);
+    if (!diskHydrated) {
+      pendingNewTodosBeforeHydrate.push(newTodo);
+    }
     todoInput.value = "";
     if (currentFilter === "done") {
       setFilter("all");
@@ -665,7 +772,9 @@
       topZIndex += 1;
       note.z = topZIndex;
       el.style.zIndex = String(note.z);
-      saveNotes();
+      if (diskHydrated) {
+        saveNotes();
+      }
     };
 
     el.addEventListener("pointerdown", () => {
@@ -787,6 +896,9 @@
     };
 
     notes.push(newNote);
+    if (!diskHydrated) {
+      pendingNewNotesBeforeHydrate.push(newNote);
+    }
     saveNotes();
 
     const el = createStickyElement(newNote);

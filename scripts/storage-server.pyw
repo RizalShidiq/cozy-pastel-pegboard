@@ -3,6 +3,8 @@ Cozy Pastel Pegboard - Silent Local Storage Service
 Runs strictly on loopback (127.0.0.1:47821) so Lively Wallpaper WebView2
 can persist To-Do List, Sticky Notes, and Daily Progress to disk:
   C:\Users\<user>\RetroDesk\data.json
+Also maintains rolling daily snapshots in:
+  C:\Users\<user>\RetroDesk\backups\data-YYYY-MM-DD.json
 """
 
 import json
@@ -22,36 +24,45 @@ PORT = 47821
 BASE_DIR = Path(__file__).resolve().parent
 DATA_FILE = BASE_DIR / "data.json"
 BACKUP_FILE = BASE_DIR / "data.backup.json"
+BACKUPS_DIR = BASE_DIR / "backups"
 WALLPAPER_DIR = BASE_DIR / "wallpaper"
 
+MAX_DAILY_BACKUPS = 14
 WRITE_LOCK = threading.Lock()
 
 
 def read_state() -> dict:
-    if not DATA_FILE.exists():
-        return {"initialized": False}
-    try:
-        raw = DATA_FILE.read_text(encoding="utf-8")
-        data = json.loads(raw)
-        if isinstance(data, dict):
-            data["initialized"] = True
-            return data
-    except Exception:
-        # Attempt recovery from backup file if primary was unreadable
-        if BACKUP_FILE.exists():
-            try:
-                raw = BACKUP_FILE.read_text(encoding="utf-8")
-                data = json.loads(raw)
-                if isinstance(data, dict):
-                    data["initialized"] = True
-                    return data
-            except Exception:
-                pass
+    for candidate in (DATA_FILE, BACKUP_FILE):
+        if not candidate.exists():
+            continue
+        try:
+            raw = candidate.read_text(encoding="utf-8")
+            data = json.loads(raw)
+            if isinstance(data, dict):
+                data["initialized"] = True
+                return data
+        except Exception:
+            continue
     return {"initialized": False}
 
 
+def _prune_daily_backups() -> None:
+    if not BACKUPS_DIR.exists():
+        return
+    files = sorted(BACKUPS_DIR.glob("data-*.json"))
+    if len(files) > MAX_DAILY_BACKUPS:
+        for old in files[: len(files) - MAX_DAILY_BACKUPS]:
+            try:
+                old.unlink()
+            except Exception:
+                pass
+
+
 def write_state(payload: dict) -> dict:
+    now_local = datetime.now()
     now_iso = datetime.now(timezone.utc).isoformat()
+    is_starter_seed = bool(payload.get("isStarterSeed", False))
+
     clean = {
         "version": 1,
         "initialized": True,
@@ -65,6 +76,18 @@ def write_state(payload: dict) -> dict:
 
     with WRITE_LOCK:
         BASE_DIR.mkdir(parents=True, exist_ok=True)
+        BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
+
+        # Safety guard: never overwrite an already-initialized user data.json with default starter seed
+        if is_starter_seed and DATA_FILE.exists():
+            existing = read_state()
+            if existing.get("initialized"):
+                return {
+                    "ok": True,
+                    "skipped": "existing_user_data_preserved",
+                    "updatedAt": existing.get("updatedAt", now_iso),
+                }
+
         # Keep a rolling backup of previous valid state before replacing
         if DATA_FILE.exists():
             try:
@@ -72,19 +95,26 @@ def write_state(payload: dict) -> dict:
             except Exception:
                 pass
 
+        serialized = json.dumps(clean, ensure_ascii=False, indent=2)
         tmp_file = BASE_DIR / "data.json.tmp"
-        tmp_file.write_text(
-            json.dumps(clean, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        tmp_file.write_text(serialized, encoding="utf-8")
         os.replace(tmp_file, DATA_FILE)
+
+        # Write daily snapshot archive (data-YYYY-MM-DD.json)
+        try:
+            daily_file = BACKUPS_DIR / f"data-{now_local.strftime('%Y-%m-%d')}.json"
+            daily_tmp = BACKUPS_DIR / f"data-{now_local.strftime('%Y-%m-%d')}.json.tmp"
+            daily_tmp.write_text(serialized, encoding="utf-8")
+            os.replace(daily_tmp, daily_file)
+            _prune_daily_backups()
+        except Exception:
+            pass
 
     return {"ok": True, "updatedAt": now_iso}
 
 
 class CozyStorageHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args) -> None:
-        # Silent background daemon - avoid stderr spam under pythonw.exe
         return
 
     def _send_cors_headers(self) -> None:
@@ -120,7 +150,6 @@ class CozyStorageHandler(BaseHTTPRequestHandler):
             self._send_json(200, read_state())
             return
 
-        # Optional: also serve wallpaper files directly over localhost
         rel = "index.html" if path in ("", "/") else path.lstrip("/")
         candidate = (WALLPAPER_DIR / rel).resolve()
         try:
@@ -168,7 +197,6 @@ def main() -> None:
     try:
         server = ThreadingHTTPServer((HOST, PORT), CozyStorageHandler)
     except OSError:
-        # Port already bound -> another instance is already running
         sys.exit(0)
 
     try:
