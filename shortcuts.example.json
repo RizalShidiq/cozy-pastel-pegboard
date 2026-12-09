@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "Proyek",
+    "Target": "D:\\Projects",
+    "Icon": "proyek.ico",
+    "Desc": "Shortcut folder Proyek"
+  },
+  {
+    "Name": "Materi & Catatan",
+    "Target": "D:\\Study",
+    "Icon": "materi.ico",
+    "Desc": "Shortcut folder Materi & Catatan"
+  },
+  {
+    "Name": "Dokumen",
+    "Target": "D:\\Documents",
+    "Icon": "dokumen.ico",
+    "Desc": "Shortcut folder Dokumen"
+  },
+  {
+    "Name": "Kreatif & Aset",
+    "Target": "D:\\Creative",
+    "Icon": "kreatif.ico",
+    "Desc": "Shortcut folder Kreatif & Aset"
+  }
+]

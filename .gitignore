@@ -1,0 +1,15 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local runtime & personal configuration
+data.json
+data.backup.json
+data.json.tmp
+undo-log.json
+shortcuts.local.json
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store

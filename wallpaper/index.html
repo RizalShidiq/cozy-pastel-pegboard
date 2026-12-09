@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cozy Pastel Pegboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="desktop-frame" id="desktopFrame">
+    <!-- Left Dark Cozy Cocoa Zone for Windows Desktop Icons -->
+    <aside class="folder-zone" aria-label="Zona Ikon Desktop">
+      <div class="folder-zone__header">
+        <span class="folder-zone__dot"></span>
+        <span class="folder-zone__label">FOLDER DESKTOP</span>
+      </div>
+      <div class="folder-zone__guide" aria-hidden="true">
+        <div class="folder-zone__stitch"></div>
+      </div>
+      <div class="folder-zone__footer">
+        <span class="folder-zone__badge">cozy desk</span>
+      </div>
+    </aside>
+
+    <!-- Right Main Pegboard Surface -->
+    <main class="pegboard" id="pegboard">
+      <!-- Subtle decorative corner screws -->
+      <span class="peg-screw peg-screw--tl" aria-hidden="true"></span>
+      <span class="peg-screw peg-screw--tr" aria-hidden="true"></span>
+      <span class="peg-screw peg-screw--bl" aria-hidden="true"></span>
+      <span class="peg-screw peg-screw--br" aria-hidden="true"></span>
+
+      <!-- Top Row: Clock/Date + Daily Progress -->
+      <section class="top-row" aria-label="Waktu dan Progress Harian">
+        <!-- Clock & Date Card -->
+        <article class="card clock-card">
+          <div class="washi-tape washi-tape--sage washi-tape--top-left" aria-hidden="true"></div>
+          <div class="clock-card__top">
+            <span class="greeting-pill" id="greetingText">Halo, hari yang tenang</span>
+            <span class="live-indicator" title="Waktu real-time">
+              <span class="live-indicator__dot"></span>
+              <span id="secondsDisplay">00</span>
+            </span>
+          </div>
+          <div class="clock-card__main">
+            <time class="clock-time" id="clockTime">00:00</time>
+            <div class="clock-date-wrap">
+              <div class="clock-day" id="clockDay">Selasa</div>
+              <div class="clock-date" id="clockDate">8 Desember 2026</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Daily Progress Card -->
+        <article class="card progress-card">
+          <div class="pushpin pushpin--peach" aria-hidden="true"></div>
+          <div class="progress-card__header">
+            <div>
+              <h2 class="card-title">Progress Hari Ini</h2>
+              <p class="card-subtitle" id="progressCaption">Mulai satu langkah kecil dulu</p>
+            </div>
+            <div class="streak-pill" id="streakPill" title="Hari berturut-turut menyelesaikan tugas">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2.5C12 2.5 17.5 7 17.5 13C17.5 16.59 15.04 19.5 12 19.5C8.96 19.5 6.5 16.59 6.5 13C6.5 10.6 7.55 8.55 8.7 7.2C8.7 8.9 9.7 9.8 10.5 9.8C10.5 7.4 11.15 4.7 12 2.5Z" fill="#E39278" stroke="#9C5742" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span id="streakCount">0 hari</span>
+            </div>
+          </div>
+
+          <div class="progress-stats">
+            <div class="progress-stat-group">
+              <span class="progress-big" id="progressPercent">0%</span>
+              <span class="progress-fraction" id="progressFraction">0 / 0 tugas</span>
+            </div>
+            <div class="progress-meta">
+              <span class="progress-done-today" id="doneTodayBadge">Beres hari ini: 0</span>
+            </div>
+          </div>
+
+          <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarTrack">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Middle Row: To-Do List + Sticky Notes Board -->
+      <section class="workspace-row" aria-label="To-Do List dan Sticky Notes">
+        <!-- To-Do Notepad Card -->
+        <section class="card todo-card" aria-label="Daftar Tugas">
+          <div class="binder-clip" aria-hidden="true">
+            <div class="binder-clip__wire"></div>
+            <div class="binder-clip__body"></div>
+          </div>
+
+          <div class="todo-card__header">
+            <div class="todo-card__title-group">
+              <h2 class="card-title">To-Do List</h2>
+              <span class="todo-count-badge" id="todoActiveCount">0 aktif</span>
+            </div>
+            <div class="todo-filters" role="tablist" aria-label="Filter tugas">
+              <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">Semua</button>
+              <button type="button" class="filter-btn" data-filter="active" role="tab" aria-selected="false">Aktif</button>
+              <button type="button" class="filter-btn" data-filter="done" role="tab" aria-selected="false">Beres</button>
+            </div>
+          </div>
+
+          <form class="todo-form" id="todoForm" autocomplete="off">
+            <input
+              type="text"
+              id="todoInput"
+              class="todo-input"
+              placeholder="Ketik tugas baru, lalu Enter..."
+              maxlength="120"
+              aria-label="Tambah tugas baru"
+            />
+            <button type="submit" class="todo-add-btn" aria-label="Tambah tugas" title="Tambah tugas">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </form>
+
+          <ul class="todo-list" id="todoList" aria-live="polite"></ul>
+
+          <div class="todo-empty" id="todoEmpty" hidden>
+            <p class="todo-empty__text" id="todoEmptyText">Belum ada tugas. Tulis satu di atas ✨</p>
+          </div>
+
+          <div class="todo-card__footer">
+            <span class="save-status" id="saveStatus" title="Status penyimpanan data ke laptop">
+              <span class="save-status__dot" aria-hidden="true"></span>
+              <span id="saveStatusText">Menyambungkan penyimpanan...</span>
+            </span>
+            <button type="button" class="text-btn" id="clearDoneBtn">Bersihkan yg beres</button>
+          </div>
+        </section>
+
+        <!-- Draggable Sticky Notes Pinboard -->
+        <section class="sticky-board-wrap" aria-label="Papan Sticky Notes">
+          <div class="sticky-toolbar">
+            <div class="sticky-toolbar__left">
+              <h2 class="board-label">Sticky Notes</h2>
+              <span class="board-hint">Geser lewat selotip di atas catatan</span>
+            </div>
+            <div class="sticky-toolbar__actions">
+              <div class="color-picker" id="colorPicker" role="radiogroup" aria-label="Pilih warna sticky note">
+                <button type="button" class="swatch swatch--peach is-selected" data-color="peach" aria-label="Peach" title="Peach"></button>
+                <button type="button" class="swatch swatch--sage" data-color="sage" aria-label="Sage" title="Sage"></button>
+                <button type="button" class="swatch swatch--butter" data-color="butter" aria-label="Butter" title="Butter"></button>
+                <button type="button" class="swatch swatch--lavender" data-color="lavender" aria-label="Lavender" title="Lavender"></button>
+                <button type="button" class="swatch swatch--blush" data-color="blush" aria-label="Blush" title="Blush"></button>
+              </div>
+              <button type="button" class="add-sticky-btn" id="addStickyBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                <span>Sticky</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sticky-canvas" id="stickyCanvas">
+            <!-- Sticky notes rendered dynamically by app.js -->
+          </div>
+        </section>
+      </section>
+
+      <!-- Bottom Cozy Wooden Shelf with Subtle Lo-Fi Decor -->
+      <footer class="peg-shelf" aria-hidden="true">
+        <div class="shelf-decor-left">
+          <!-- Cute Potted Succulent SVG -->
+          <svg class="decor-plant" width="52" height="54" viewBox="0 0 56 58" fill="none">
+            <ellipse cx="28" cy="24" rx="7" ry="13" transform="rotate(-24 28 24)" fill="#A9C4A4" stroke="#6E876A" stroke-width="1.5"/>
+            <ellipse cx="28" cy="24" rx="7" ry="13" transform="rotate(24 28 24)" fill="#BDD4B8" stroke="#6E876A" stroke-width="1.5"/>
+            <ellipse cx="28" cy="20" rx="6.5" ry="14" fill="#C9DEC5" stroke="#6E876A" stroke-width="1.5"/>
+            <path d="M16 32H40L37 52C36.7 54 35.1 55.5 33.1 55.5H22.9C20.9 55.5 19.3 54 19 52L16 32Z" fill="#E3A58E" stroke="#9C6451" stroke-width="1.6" stroke-linejoin="round"/>
+            <rect x="13.5" y="29" width="29" height="5.5" rx="2.75" fill="#ECBCA9" stroke="#9C6451" stroke-width="1.6"/>
+          </svg>
+
+          <!-- Miniature Polaroid -->
+          <div class="mini-polaroid">
+            <div class="mini-polaroid__tape"></div>
+            <div class="mini-polaroid__photo">
+              <div class="mini-polaroid__sun"></div>
+              <div class="mini-polaroid__cloud mini-polaroid__cloud--1"></div>
+              <div class="mini-polaroid__cloud mini-polaroid__cloud--2"></div>
+              <div class="mini-polaroid__hill"></div>
+            </div>
+            <span class="mini-polaroid__caption">slow days</span>
+          </div>
+        </div>
+
+        <div class="shelf-decor-right">
+          <!-- Warm Lo-Fi Ceramic Mug -->
+          <svg class="decor-mug" width="54" height="44" viewBox="0 0 58 48" fill="none">
+            <path class="mug-steam mug-steam--1" d="M20 12C20 8.5 23 8.5 23 5" stroke="#C8B6A6" stroke-width="1.8" stroke-linecap="round"/>
+            <path class="mug-steam mug-steam--2" d="M29 11C29 7.5 32 7.5 32 4" stroke="#C8B6A6" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M39 22H44.5C47.5 22 49.5 24 49.5 27C49.5 30 47.5 32 44.5 32H39" stroke="#9E8272" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12 18H40V34C40 39 36 43 31 43H21C16 43 12 39 12 34V18Z" fill="#FAF4EC" stroke="#9E8272" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 24H40" stroke="#F0CFC4" stroke-width="4"/>
+            <ellipse cx="26" cy="18" rx="14" ry="2.6" fill="#D5B8A3" stroke="#9E8272" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <div class="shelf-ledge"></div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

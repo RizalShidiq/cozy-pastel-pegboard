@@ -1,0 +1,1262 @@
+/* ==========================================================
+   Cozy Pastel / Lo-Fi Pegboard Wallpaper
+   Designed for 1920x1080 (125% DPI = 1536x864) & responsive 16:9
+   ========================================================== */
+
+:root {
+  /* Core Cozy Pastel Palette */
+  --peg-bg: #f6efe6;
+  --peg-hole: #dfd1c1;
+  --peg-hole-inner: #cebda9;
+  --peg-border: #d9c5b0;
+
+  /* Left Windows Icon Zone (dark warm cocoa so white Desktop icon labels stay crisp) */
+  --dock-bg: #473c38;
+  --dock-bg-deep: #3d332f;
+  --dock-stitch: rgba(246, 239, 230, 0.22);
+  --dock-text: rgba(246, 239, 230, 0.72);
+
+  /* Surfaces & Text */
+  --paper: #fffcf7;
+  --paper-alt: #fbf5ec;
+  --ink: #463a35;
+  --ink-muted: #84746b;
+  --ink-soft: #a8988e;
+  --line-soft: rgba(114, 92, 79, 0.14);
+  --line-strong: rgba(114, 92, 79, 0.24);
+
+  /* Pastel Accents */
+  --peach: #f6cec0;
+  --peach-deep: #dfa08a;
+  --peach-ink: #7d4736;
+
+  --sage: #cde0ca;
+  --sage-deep: #8fb08c;
+  --sage-ink: #3c5c39;
+
+  --butter: #fae9b9;
+  --butter-deep: #dec176;
+  --butter-ink: #70581d;
+
+  --lavender: #dfd7f0;
+  --lavender-deep: #afa0d4;
+  --lavender-ink: #4d3e75;
+
+  --blush: #f5d4de;
+  --blush-deep: #d698ac;
+  --blush-ink: #753c4f;
+
+  /* Wood Shelf */
+  --wood-top: #e2cbb4;
+  --wood-front: #cfa988;
+  --wood-shadow: rgba(94, 67, 46, 0.22);
+
+  /* Radii (concentric harmony) */
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  /* Layered Warm Shadows */
+  --shadow-card:
+    0 1px 2px rgba(70, 58, 53, 0.06),
+    0 8px 20px -6px rgba(90, 68, 54, 0.12);
+  --shadow-note:
+    0 2px 4px rgba(70, 58, 53, 0.08),
+    0 10px 18px -6px rgba(82, 60, 48, 0.16);
+  --shadow-note-drag:
+    0 6px 12px rgba(70, 58, 53, 0.12),
+    0 20px 32px -8px rgba(82, 60, 48, 0.24);
+
+  /* Safe areas for Windows Desktop icons & taskbar */
+  --dock-width: clamp(190px, 14.5vw, 236px);
+  --taskbar-safe: 54px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--peg-bg);
+  color: var(--ink);
+  font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Main Frame */
+.desktop-frame {
+  display: grid;
+  grid-template-columns: var(--dock-width) 1fr;
+  width: 100vw;
+  height: 100vh;
+  background: var(--peg-bg);
+}
+
+/* ==========================================================
+   Left Folder Zone (Dark Cozy Cocoa for Windows Icons)
+   ========================================================== */
+.folder-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 14px calc(14px + var(--taskbar-safe));
+  background-color: var(--dock-bg);
+  background-image:
+    radial-gradient(circle, rgba(255, 248, 240, 0.06) 1.5px, transparent 1.8px),
+    linear-gradient(180deg, var(--dock-bg) 0%, var(--dock-bg-deep) 100%);
+  background-size: 22px 22px, 100% 100%;
+  border-right: 3px solid #cbb49d;
+  box-shadow: inset -6px 0 14px rgba(24, 18, 15, 0.16);
+}
+
+.folder-zone__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 250, 244, 0.07);
+  border: 1px solid rgba(255, 250, 244, 0.1);
+  width: fit-content;
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+.folder-zone__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--peach);
+  box-shadow: 0 0 0 3px rgba(246, 206, 192, 0.2);
+}
+
+.folder-zone__label {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: var(--dock-text);
+}
+
+.folder-zone__guide {
+  flex: 1;
+  margin: 12px 2px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--dock-stitch);
+  pointer-events: none;
+}
+
+.folder-zone__footer {
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.folder-zone__badge {
+  font-family: "Patrick Hand", "Nunito", cursive;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: rgba(246, 239, 230, 0.45);
+}
+
+/* ==========================================================
+   Main Pegboard Area
+   ========================================================== */
+.pegboard {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr 56px;
+  gap: 16px;
+  padding: 22px 28px calc(10px + var(--taskbar-safe));
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--peg-bg);
+  /* Classic tactile pegboard hole grid */
+  background-image:
+    radial-gradient(circle at center, var(--peg-hole-inner) 0, var(--peg-hole-inner) 2.2px, var(--peg-hole) 2.6px, transparent 3.4px),
+    radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.55) 0%, transparent 55%),
+    linear-gradient(155deg, #f9f3eb 0%, #f4eadf 100%);
+  background-size: 28px 28px, 100% 100%, 100% 100%;
+  background-position: 10px 10px, 0 0, 0 0;
+  box-shadow: inset 0 0 0 10px rgba(232, 216, 199, 0.35);
+}
+
+/* Subtle decorative corner screws */
+.peg-screw {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5ece1, #c6b29d);
+  border: 1px solid rgba(110, 88, 70, 0.35);
+  box-shadow: 0 1px 2px rgba(70, 58, 53, 0.16);
+  pointer-events: none;
+  z-index: 2;
+}
+.peg-screw::after {
+  content: "";
+  position: absolute;
+  inset: 5px 2px;
+  background: rgba(102, 82, 66, 0.45);
+  transform: rotate(-30deg);
+}
+.peg-screw--tl { top: 10px; left: 10px; }
+.peg-screw--tr { top: 10px; right: 10px; }
+.peg-screw--bl { bottom: calc(10px + var(--taskbar-safe)); left: 10px; }
+.peg-screw--br { bottom: calc(10px + var(--taskbar-safe)); right: 10px; }
+
+/* ==========================================================
+   Shared Card Styles & Tactile Props
+   ========================================================== */
+.card {
+  position: relative;
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.card-title {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  text-wrap: balance;
+  line-height: 1.2;
+}
+
+.card-subtitle {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  text-wrap: pretty;
+}
+
+/* Washi tape decoration */
+.washi-tape {
+  position: absolute;
+  width: 78px;
+  height: 20px;
+  border-radius: 2px;
+  opacity: 0.85;
+  box-shadow: 0 1px 3px rgba(70, 58, 53, 0.12);
+  pointer-events: none;
+}
+.washi-tape--sage {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(198, 219, 194, 0.88),
+    rgba(198, 219, 194, 0.88) 7px,
+    rgba(218, 234, 215, 0.88) 7px,
+    rgba(218, 234, 215, 0.88) 14px
+  );
+}
+.washi-tape--top-left {
+  top: -9px;
+  left: 26px;
+  transform: rotate(-4deg);
+}
+
+/* Cute round pushpin */
+.pushpin {
+  position: absolute;
+  top: -8px;
+  right: 26px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow:
+    0 3px 5px rgba(70, 58, 53, 0.22),
+    inset 0 2px 3px rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+.pushpin--peach {
+  background: radial-gradient(circle at 35% 30%, #fadbd0, #dc967d);
+  border: 1px solid rgba(145, 86, 66, 0.45);
+}
+
+/* ==========================================================
+   Top Row: Clock + Progress
+   ========================================================== */
+.top-row {
+  display: grid;
+  grid-template-columns: minmax(290px, 1.05fr) minmax(300px, 1fr);
+  gap: 18px;
+}
+
+/* Clock Card */
+.clock-card {
+  padding: 18px 22px 18px;
+  background: linear-gradient(145deg, #fffdf9 0%, #fcf6ee 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.clock-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.greeting-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1px solid rgba(188, 155, 76, 0.28);
+}
+
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-alt);
+  border: 1px solid var(--line-soft);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-indicator__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sage-deep);
+  animation: gentlePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gentlePulse {
+  0%, 100% { opacity: 0.5; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.clock-card__main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.clock-time {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-size: clamp(40px, 4vw, 54px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-date-wrap {
+  text-align: right;
+}
+
+.clock-day {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--peach-ink);
+}
+
+.clock-date {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* Progress Card */
+.progress-card {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(145deg, #fffdf9 0%, #f8f5ef 100%);
+}
+
+.progress-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--peach);
+  color: var(--peach-ink);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid rgba(196, 128, 104, 0.3);
+  white-space: nowrap;
+}
+
+.progress-stats {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progress-stat-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.progress-big {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-fraction {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-done-today {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sage-ink);
+  background: var(--sage);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 11px;
+  border-radius: var(--radius-pill);
+  background: #eee4d8;
+  border: 1px solid rgba(128, 105, 89, 0.14);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #b8d5b3 0%, #8fb88b 55%, #e8b09c 100%);
+  transition-property: width;
+  transition-duration: 380ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================
+   Middle Row: To-Do List + Sticky Notes Board
+   ========================================================== */
+.workspace-row {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.88fr) minmax(380px, 1.32fr);
+  gap: 18px;
+  min-height: 0;
+}
+
+/* To-Do Card (Lined Notepad Style) */
+.todo-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px 14px;
+  min-height: 0;
+  background-color: var(--paper);
+  background-image: linear-gradient(transparent 95%, rgba(206, 190, 174, 0.25) 95%);
+  background-size: 100% 36px;
+  background-position: 0 18px;
+}
+
+/* Decorative Sage Binder Clip */
+.binder-clip {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.binder-clip__wire {
+  width: 24px;
+  height: 10px;
+  border: 2px solid #8d9f8b;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+}
+
+.binder-clip__body {
+  width: 44px;
+  height: 12px;
+  background: var(--sage);
+  border: 1.5px solid #7e9b7a;
+  border-radius: 5px;
+  box-shadow: 0 2px 4px rgba(70, 58, 53, 0.14);
+}
+
+.todo-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.todo-card__title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.todo-count-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--lavender);
+  color: var(--lavender-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.todo-filters {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #f2e9de;
+  border: 1px solid var(--line-soft);
+}
+
+.filter-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition-property: background-color, color, transform;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.filter-btn:hover {
+  color: var(--ink);
+}
+
+.filter-btn.is-active {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(70, 58, 53, 0.1);
+}
+
+/* Input Row */
+.todo-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.todo-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line-strong);
+  background: rgba(255, 252, 247, 0.96);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  outline: none;
+  user-select: text;
+  transition-property: border-color, box-shadow, background-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.todo-input::placeholder {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.todo-input:focus {
+  border-color: var(--sage-deep);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(143, 176, 140, 0.24);
+}
+
+.todo-add-btn {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid rgba(132, 165, 129, 0.5);
+  background: var(--sage);
+  color: var(--sage-ink);
+  cursor: pointer;
+  transition-property: transform, background-color, box-shadow;
+  transition-duration: 140ms;
+  transition-timing-function: ease-out;
+}
+
+.todo-add-btn:hover {
+  background: #bed7ba;
+  box-shadow: 0 3px 8px rgba(96, 130, 92, 0.2);
+}
+
+.todo-add-btn:active {
+  transform: scale(0.95);
+}
+
+/* Task List */
+.todo-list {
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 4px;
+}
+
+.todo-list::-webkit-scrollbar {
+  width: 6px;
+}
+.todo-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.todo-list::-webkit-scrollbar-thumb {
+  background: rgba(154, 134, 118, 0.35);
+  border-radius: var(--radius-pill);
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 253, 249, 0.88);
+  border: 1px solid var(--line-soft);
+  transition-property: background-color, border-color, transform, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+}
+
+.todo-item:hover {
+  background: #ffffff;
+  border-color: var(--line-strong);
+}
+
+.todo-item.is-done {
+  background: rgba(246, 239, 230, 0.65);
+}
+
+.todo-check {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 2px solid var(--sage-deep);
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: transparent;
+  transition-property: background-color, border-color, transform, color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+/* Expand hit area to ~36px without visual clutter */
+.todo-check::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+.todo-item.is-done .todo-check {
+  background: var(--sage-deep);
+  border-color: var(--sage-deep);
+  color: #ffffff;
+}
+
+.todo-check:active {
+  transform: scale(0.9);
+}
+
+.todo-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+  text-wrap: pretty;
+  word-break: break-word;
+  cursor: pointer;
+  transition-property: color;
+  transition-duration: 150ms;
+}
+
+.todo-item.is-done .todo-text {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.6px;
+}
+
+.todo-delete {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.45;
+  transition-property: opacity, background-color, color, transform;
+  transition-duration: 140ms;
+}
+
+.todo-item:hover .todo-delete,
+.todo-delete:focus-visible {
+  opacity: 1;
+}
+
+.todo-delete:hover {
+  background: var(--blush);
+  color: var(--blush-ink);
+}
+
+.todo-delete:active {
+  transform: scale(0.92);
+}
+
+.todo-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.todo-empty[hidden] {
+  display: none;
+}
+
+.todo-empty__text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.todo-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.save-status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--butter-deep);
+  flex-shrink: 0;
+  transition-property: background-color;
+  transition-duration: 200ms;
+}
+
+.save-status.is-synced .save-status__dot {
+  background: var(--sage-deep);
+}
+
+.save-status.is-offline .save-status__dot {
+  background: var(--peach-deep);
+}
+
+.text-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition-property: background-color, color;
+  transition-duration: 140ms;
+}
+
+.text-btn:hover {
+  background: #f1e6da;
+  color: var(--ink);
+}
+
+/* ==========================================================
+   Sticky Notes Pinboard Area
+   ========================================================== */
+.sticky-board-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 251, 245, 0.48);
+  border: 1.5px dashed rgba(154, 129, 108, 0.34);
+  padding: 12px 14px 14px;
+}
+
+.sticky-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.sticky-toolbar__left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.board-label {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.board-hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.sticky-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.color-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 252, 247, 0.9);
+  border: 1px solid var(--line-soft);
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(70, 58, 53, 0.16);
+  cursor: pointer;
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: 140ms;
+}
+
+.swatch:hover {
+  transform: scale(1.12);
+}
+
+.swatch.is-selected {
+  border-color: var(--ink);
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.swatch--peach { background: var(--peach); }
+.swatch--sage { background: var(--sage); }
+.swatch--butter { background: var(--butter); }
+.swatch--lavender { background: var(--lavender); }
+.swatch--blush { background: var(--blush); }
+
+.add-sticky-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(196, 128, 104, 0.45);
+  background: var(--peach);
+  color: var(--peach-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(173, 113, 92, 0.16);
+  transition-property: transform, background-color, box-shadow;
+  transition-duration: 140ms;
+}
+
+.add-sticky-btn:hover {
+  background: #f2bfae;
+  box-shadow: 0 4px 10px rgba(173, 113, 92, 0.22);
+}
+
+.add-sticky-btn:active {
+  transform: scale(0.96);
+}
+
+/* Freeform Canvas for Draggable Notes */
+.sticky-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+/* Individual Sticky Note */
+.sticky-note {
+  position: absolute;
+  width: 226px;
+  min-height: 196px;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 14px 12px;
+  border-radius: 4px 4px 14px 4px;
+  border: 1px solid rgba(90, 72, 62, 0.14);
+  box-shadow: var(--shadow-note);
+  transition-property: box-shadow;
+  transition-duration: 160ms;
+}
+
+.sticky-note.is-dragging {
+  box-shadow: var(--shadow-note-drag);
+  z-index: 999 !important;
+}
+
+/* Note Color Themes */
+.sticky-note[data-color="peach"] {
+  background: linear-gradient(165deg, #fbe0d6 0%, #f6cec0 100%);
+  color: #543227;
+}
+.sticky-note[data-color="sage"] {
+  background: linear-gradient(165deg, #deeddb 0%, #cde0ca 100%);
+  color: #2f462d;
+}
+.sticky-note[data-color="butter"] {
+  background: linear-gradient(165deg, #fdf3d4 0%, #fae9b9 100%);
+  color: #574518;
+}
+.sticky-note[data-color="lavender"] {
+  background: linear-gradient(165deg, #ebe6f7 0%, #dfd7f0 100%);
+  color: #3d315e;
+}
+.sticky-note[data-color="blush"] {
+  background: linear-gradient(165deg, #fae4eb 0%, #f5d4de 100%);
+  color: #5e303f;
+}
+
+/* Top Washi Tape Drag Handle */
+.sticky-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 82px;
+  height: 22px;
+  border-radius: 2px;
+  background: rgba(255, 252, 245, 0.72);
+  border: 1px solid rgba(130, 108, 92, 0.16);
+  box-shadow: 0 2px 4px rgba(70, 58, 53, 0.1);
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.sticky-tape::after {
+  content: "";
+  width: 24px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(112, 92, 78, 0.28);
+}
+
+.sticky-note.is-dragging .sticky-tape {
+  cursor: grabbing;
+  background: rgba(255, 252, 245, 0.9);
+}
+
+.sticky-note__actions {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0.45;
+  transition-property: opacity;
+  transition-duration: 140ms;
+}
+
+.sticky-note:hover .sticky-note__actions,
+.sticky-note:focus-within .sticky-note__actions {
+  opacity: 1;
+}
+
+.sticky-action-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.35);
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition-property: background-color, transform;
+  transition-duration: 130ms;
+}
+
+.sticky-action-btn:hover {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.sticky-action-btn:active {
+  transform: scale(0.9);
+}
+
+.sticky-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 152px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font-family: "Patrick Hand", "Nunito", cursive, sans-serif;
+  font-size: 16px;
+  line-height: 1.38;
+  user-select: text;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(94, 76, 68, 0.25) transparent;
+}
+
+.sticky-textarea::-webkit-scrollbar {
+  width: 5px;
+}
+.sticky-textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sticky-textarea::-webkit-scrollbar-thumb {
+  background: rgba(94, 76, 68, 0.24);
+  border-radius: 999px;
+}
+
+.sticky-textarea::placeholder {
+  color: currentColor;
+  opacity: 0.45;
+}
+
+/* ==========================================================
+   Bottom Cozy Wooden Pegboard Shelf
+   ========================================================== */
+.peg-shelf {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 24px 8px;
+  pointer-events: none;
+}
+
+.shelf-ledge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-front) 100%);
+  border: 1px solid rgba(132, 97, 68, 0.28);
+  box-shadow: 0 4px 10px var(--wood-shadow);
+  z-index: 1;
+}
+
+.shelf-decor-left,
+.shelf-decor-right {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  margin-bottom: 1px;
+}
+
+.decor-plant {
+  filter: drop-shadow(0 2px 3px rgba(70, 58, 53, 0.14));
+}
+
+.decor-mug {
+  filter: drop-shadow(0 2px 3px rgba(70, 58, 53, 0.14));
+}
+
+.mug-steam {
+  animation: steamRise 3.2s ease-in-out infinite;
+}
+.mug-steam--2 {
+  animation-delay: 0.9s;
+}
+
+@keyframes steamRise {
+  0%, 100% { opacity: 0.25; transform: translateY(1px); }
+  50% { opacity: 0.85; transform: translateY(-2px); }
+}
+
+.mini-polaroid {
+  position: relative;
+  width: 56px;
+  padding: 4px 4px 9px;
+  background: #fffdf9;
+  border: 1px solid rgba(120, 98, 84, 0.22);
+  border-radius: 3px;
+  box-shadow: 0 3px 8px rgba(70, 58, 53, 0.14);
+  transform: rotate(-5deg) translateY(2px);
+}
+
+.mini-polaroid__tape {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(4deg);
+  width: 24px;
+  height: 8px;
+  background: rgba(245, 212, 222, 0.85);
+}
+
+.mini-polaroid__photo {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  border-radius: 1.5px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #e7d8f3 0%, #f8d4c8 68%, #fae9be 100%);
+}
+
+.mini-polaroid__sun {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff7dc;
+}
+
+.mini-polaroid__cloud {
+  position: absolute;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.8);
+}
+.mini-polaroid__cloud--1 { top: 11px; left: 6px; width: 16px; }
+.mini-polaroid__cloud--2 { top: 17px; left: 16px; width: 14px; }
+
+.mini-polaroid__hill {
+  position: absolute;
+  bottom: -6px;
+  left: -6px;
+  right: -6px;
+  height: 16px;
+  border-radius: 50%;
+  background: #a9c3a5;
+}
+
+.mini-polaroid__caption {
+  display: block;
+  margin-top: 3px;
+  text-align: center;
+  font-family: "Patrick Hand", cursive, sans-serif;
+  font-size: 9px;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+
+/* ==========================================================
+   Responsive adjustments for smaller viewports
+   ========================================================== */
+@media (max-width: 1100px) {
+  .pegboard {
+    padding: 16px 18px 8px;
+    gap: 14px;
+  }
+  .workspace-row {
+    grid-template-columns: minmax(260px, 0.92fr) minmax(300px, 1.2fr);
+  }
+}
