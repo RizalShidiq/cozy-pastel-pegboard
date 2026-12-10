@@ -1,5 +1,7 @@
 # Cozy Pastel Pegboard — Interactive Windows Desktop
 
+**English** | [Bahasa Indonesia](README.id.md)
+
 A local-first **Cozy Pastel / Lo-Fi Pegboard** interactive desktop wallpaper for Windows powered by [Lively Wallpaper](https://www.rocksdanister.com/lively/). Includes **6 uniform pastel folder icons (`.ico`)**, one-click Desktop organization scripts with safe rollback, and a silent local persistence service so your To-Do List, Sticky Notes, and Daily Progress survive restarts and day changes.
 
 ![Cozy Pastel Pegboard Preview](assets/preview-wallpaper.png)
